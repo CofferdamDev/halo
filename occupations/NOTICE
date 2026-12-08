@@ -1,0 +1,35 @@
+Attribution for the data built by this project
+
+The gold tasks under out/gold are derived from three public sources. Each row
+names its source in the `source` field. Repeat this notice on the dataset card
+and wherever the data is published. The eval files under out/eval and the
+training mix under out/mix are built from the same sources and carry the same
+credits.
+
+ESCO
+
+This publication uses the ESCO classification of the European Commission.
+
+It is a modified and adapted version of ESCO v1.2.1: labels, descriptions and
+relations were turned into prompts and answers, some labels are masked in
+descriptions, and lists are capped and reordered. The European Commission has
+not reviewed or endorsed these changes.
+
+O*NET
+
+This dataset includes information from the O*NET 31.0 Database by the U.S.
+Department of Labor, Employment and Training Administration (USDOL/ETA). Used
+under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Cofferdam Inc.
+has modified all or some of this information. USDOL/ETA has not approved,
+endorsed, or tested these modifications.
+
+The rows that link an O*NET occupation to an ESCO occupation use the
+ESCO-O*NET crosswalk published by the European Commission and USDOL/ETA, made
+against ESCO v1.1.0, under both credits above.
+
+ISCO-08
+
+The ISCO-08 codes and group titles are from the International Standard
+Classification of Occupations. Copyright © 2012 International Labour
+Organization. Only codes and group titles are used, never the group
+definitions.
