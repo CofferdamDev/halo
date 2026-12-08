@@ -23,7 +23,7 @@ the document prompt; the engine embeds a query with the query prompt
 ('task: search result | query: ', EmbeddingGemma 2's query prompt).
 So these numbers measure the adapter on label-to-label search only: the
 engine's adapter is refitted on the same queries embedded with the query
-prompt (the M1 job writes them) before it is used.
+prompt (the M1 job writes them: --query-vectors) before it is used.
 
 A ridge fit (W towards I, targets the concept's label centroid) is kept for
 the record: it gains less than the contrastive fit, which is one matrix per
@@ -213,10 +213,18 @@ def main(argv=None):
     p.add_argument("--stage-b", required=True)
     p.add_argument("--out", default="out/m1")
     p.add_argument("--epochs", type=int, default=4)
+    p.add_argument("--query-vectors", help="a folder of m1-queries.<side>.jsonl.stock.npy (train/job.py embed-search "
+                   "--vectors): the queries embedded with the query prompt, in m1/pairs.<side>.jsonl order")
     a = p.parse_args(argv)
     reg = Registry(a.stage_b)
 
     def usable(side):
+        if a.query_vectors:
+            qs = read(a.stage_b, side)
+            Q = np.load(Path(a.query_vectors, f"m1-queries.{side}.jsonl.stock.npy")).astype(np.float32)
+            if len(Q) != len(qs):
+                raise SystemExit(f"{side}: {len(Q)} vectors for {len(qs)} queries")
+            return qs, Q
         qs = [q for q in read(a.stage_b, side) if reg.query_vector(q) is not None]
         return qs, np.vstack([reg.query_vector(q) for q in qs])
 

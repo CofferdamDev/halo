@@ -16,6 +16,10 @@ Stages, hardware and image (the costs are Hugging Face's list prices on 2026-12-
   decide, predict      h200, Halo's vLLM 0.32.0 image
   embed-search         h200, Halo's Hopper image
 
+HALO_HF_NAMESPACE names the account or organization that holds the bucket and
+pays for the jobs (credits given through an organization invite sit on the
+organization); without it, the logged-in user.
+
 The code mounts read-only at /code (hf syncs train/ to a bucket for it), the
 bucket halo-runs at /outputs. Nothing secret is passed: the models are
 ungated and the bucket mount is the job's own. Every call goes through the
@@ -91,7 +95,7 @@ def submit(a, extra):
     run_of(a.run)
     flavor, image, timeout = STAGES[a.stage]
     cmd = HF + ["jobs", "run", "--detach", "--name", f"halo-{a.stage}-{a.run}", "--flavor", flavor,
-                "--timeout", a.timeout or timeout]
+                "--timeout", a.timeout or timeout, "--namespace", namespace()]
     if a.dry_run:
         cmd[cmd.index("--detach")] = "--dry-run"
     for k, v in ENV.items():

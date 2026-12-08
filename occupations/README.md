@@ -853,7 +853,10 @@ out/m1/halo/eval/labels.jsonl` and `push-rows m1-queries.dev.jsonl
 out/m1/halo/eval/queries.dev.jsonl`, then `submit embed-search --rows
 m1-queries.dev.jsonl` once with `--model-dir /outputs/models/embeddinggemma-2
 --name stock` and once with the tuned checkpoint, write the nearest labels.
-`m1.recall` scores both, paired.
+`m1.recall` scores both, paired. For the engine's adapter, the stock run's
+`--vectors` (and `--vectors-only` on `out/stage-b/m1/pairs.train.jsonl`, pushed as
+`m1-queries.train.jsonl`) saves the query-prompt vectors as
+`preds/<rows>.stock.npy`, float16 in the rows' order.
 
 The `stage-a` file is 137,183 rows (sha256 `25f73fb2…`) and the `stage-b` file
 90,772 rows (sha256 `a3b452db…`), both built from the mix of sha256

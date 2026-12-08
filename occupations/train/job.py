@@ -23,7 +23,11 @@ bucket halo-runs) is mounted at /outputs, this folder at /code. Stages:
                 rows/m1-labels.jsonl with the document prompt and
                 rows/<rows> (the queries of one side) with the query prompt,
                 and writes each query's 200 nearest labels of its kind to
-                preds/<rows>.<name>.json; m1/recall.py scores it on the Mac
+                preds/<rows>.<name>.json; m1/recall.py scores it on the Mac.
+                --vectors also saves the query vectors (float16, the rows'
+                order) as preds/<rows>.<name>.npy, which refit the engine's
+                adapter on query-prompt vectors; --vectors-only skips the
+                labels and the search
 
 The model is read from the bucket once and copied to the job's own disk, where
 caches and temporary files also go. A save holds no optimizer state, so a cut
@@ -296,12 +300,21 @@ def embed_search(a, top=200):
     def read(name):
         return [json.loads(l) for l in Path(ROOT, "rows", name).read_text(encoding="utf-8").splitlines()]
 
-    labels, queries = read("m1-labels.jsonl"), read(a.rows)
+    queries = read(a.rows)
     model = SentenceTransformer(local_copy(a.model_dir), device="cuda", model_kwargs={"torch_dtype": torch.bfloat16})
     t = time.time()
-    lv = model.encode([DOCUMENT + r["label"] for r in labels], batch_size=512, normalize_embeddings=True,
-                      convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
     qv = model.encode([QUERY + q["query_text"] for q in queries], batch_size=512, normalize_embeddings=True,
+                      convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
+    if a.vectors or a.vectors_only:
+        out = Path(ROOT, "preds", f"{a.rows}.{a.name}.npy")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with open(out, "wb") as f:
+            np.save(f, qv.astype(np.float16))
+        print(out, qv.shape, flush=True)
+        if a.vectors_only:
+            return
+    labels = read("m1-labels.jsonl")
+    lv = model.encode([DOCUMENT + r["label"] for r in labels], batch_size=512, normalize_embeddings=True,
                       convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
     print(f"embedded {len(labels)} labels and {len(queries)} queries in {time.time() - t:.0f} s", flush=True)
     res = []
@@ -336,6 +349,8 @@ def main(argv=None):
     p.add_argument("--model-dir", default="")
     p.add_argument("--name", default="")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--vectors", action="store_true")
+    p.add_argument("--vectors-only", action="store_true")
     a = p.parse_args(argv)
     run_of(a.run)
     local_env()

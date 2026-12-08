@@ -94,6 +94,7 @@ class Submit(unittest.TestCase):
     def test_train(self):
         cmd = self.submit(["submit", "train", "--run", "e2b-stage-a"])
         self.assertIn("h200", cmd)
+        self.assertEqual(cmd[cmd.index("--namespace") + 1], "someone")
         self.assertIn("public.ecr.aws/whitecircle/halo:hopper-1.3.0", cmd)
         self.assertIn("hf://buckets/someone/halo-runs:/outputs", cmd)
         self.assertEqual(cmd[-3:-1], ["bash", "-lc"])
