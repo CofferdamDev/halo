@@ -52,7 +52,9 @@ European Commission; the O*NET 31.0 Database (USDOL/ETA, CC BY 4.0) and the ESCO
 
 ## Limits
 
-System One reads CVs worse than the stock model, so on a phone it would run beside it, for these questions only.
+System One reads CVs worse than the stock model, so on a phone it would run beside it, for these questions only. On official
+job titles worded unlike ESCO's labels it declines half the time and is right less often than the untuned model,
+though wrong far less often when it answers.
 Requirement level gains least, seniority has only 137 test questions, and the retriever does not improve on
 occupations. Handing unsure answers to a larger model is measured, not built. At 4 bits the confidence shifts, so
 thresholds must be fitted on the phone's file.

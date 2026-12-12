@@ -162,6 +162,37 @@ Every wrong pick scored under 70%, so a confidence threshold catches most of the
 The lesson is in where the errors come from: more often the classification and the
 wording of its labels than the size of the model.
 
+### Official job titles from two national classifications
+
+To test on fresh wording at scale, we took every title in Colombia's national
+occupation index (CUOC 2026, DANE: 25,609 Spanish titles once gendered forms are
+split and titles in groups ESCO lacks are left out) and the professions of Portugal's
+classification (CPP/2010, INE: 287 Portuguese titles). Each title carries an official
+code that reaches an ISCO-08 unit group, and ESCO files every occupation under one, so
+the answer is scored with no one in the loop: a pick is right when its occupation is
+in the title's unit group. Both models read the demo's question over the same five
+retrieved occupations. None of these titles was written for the test or used in
+training; 1,691 happen to equal an ESCO label.
+
+| 25,896 official titles | Untuned | System One |
+|---|---|---|
+| Right unit group | **0.445** | 0.288 |
+| Wrong unit group | 0.486 | **0.181** |
+| "None of these" | 0.070 | 0.531 |
+| Right when it commits to an answer | 0.478 | **0.614** |
+
+This is the probe's main failure at scale. On real titles worded unlike ESCO's labels,
+System One declines half the time, and it is right less often than the untuned model.
+When it does answer, it is wrong little more than a third as often. Its "none" is informative: on the
+titles it declines, the untuned model is right only 32% of the time, against about 59%
+on the titles it answers. Letting System One answer and passing its refusals to the
+untuned model gets 0.457 right, a little above either alone. The score is lenient
+towards a guess: many titles are specific jobs ESCO does not have, where "none" is the
+right answer to the question as trained but counts as a miss here. The retriever put
+an occupation of the right unit group among its five for 70% of the titles (90% of
+those equal to an ESCO label). These titles are the kind of data the layer below is
+built to add.
+
 ## What we learned
 
 - **Column order is part of the data.** Our first retriever run trained on triplets
@@ -240,6 +271,7 @@ down to the library versions vLLM pins.
   | The bf16 and 4-bit (NF4) comparison through transformers | 1× H100 | 10,162 questions |
   | `reproduce.py all` from the Hub, as a judge would run it, with vLLM | 1× H100 | about 20 minutes |
   | `reproduce.py score` on the base and on System One in Halo's Hopper image, nothing installed: a 2,000-question check of the batching, then three seeds per model in 1.3.0's image | 1× H100 | about 10 and 17 minutes |
+  | The official-titles test: 25,896 titles through the retriever, then System One and its base | 1× H100, Halo's Hopper 1.3.0 image | about 5 minutes |
   | Conversion of System One to LiteRT-LM's 4-bit phone format | CPU containers | about 13 minutes per export |
   | Beyond the entry: Gemma 4 26B-A4B writing candidate labels for 13,376 concepts in three languages, checked by Qwen3 32B (vLLM) | 1× H100 | 19 and 29 minutes |
 
@@ -261,3 +293,9 @@ information from the O*NET 31.0 Database by the U.S. Department of Labor, Employ
 and Training Administration (USDOL/ETA), used under the CC BY 4.0 license; O*NET® is a
 trademark of USDOL/ETA. ISCO-08 codes and group titles © 2012 International Labour
 Organization. The full statements are on the dataset cards.
+
+The official-titles test uses the Clasificación Única de Ocupaciones para Colombia (CUOC)
+2026 and its CIUO-08 A.C. to CIUO-08 correspondence, by the Departamento Administrativo
+Nacional de Estadística (DANE), and the Classificação Portuguesa das Profissões 2010 by
+Statistics Portugal (INE). The titles are not redistributed here; `official/build.py`
+builds the set from the published files.
