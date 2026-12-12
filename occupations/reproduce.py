@@ -7,8 +7,8 @@
 
 Runs as it is in Halo's training image (transformers, sentence-transformers,
 huggingface_hub and numpy are there; nothing to install). Needs one GPU: in
-Halo's hopper-1.3.1 image on one H100, score took a little over 2 minutes per model
-from launch to exit (2026-12-11). The retriever also runs on CPU, slowly. Everything comes from the Hub at pinned
+Halo's hopper-1.3.0 image on one H100, score took 2.7 minutes per model from launch
+to exit, 3.8 with the first download (2026-12-12). The retriever also runs on CPU, slowly. Everything comes from the Hub at pinned
 revisions: the two fine-tuned models, their untuned bases, and the two datasets.
 Results go to --out (default reproduce-out/): each model's answers, and report.json
 (score.<seed>.json for score) with the tables.

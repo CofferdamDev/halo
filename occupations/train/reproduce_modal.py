@@ -43,11 +43,12 @@ image = (
 
 @app.function(image=image, gpu="H100", cpu=8, memory=65536, volumes={MNT: volume}, timeout=45 * 60,
               retries=0, max_containers=1)
-def run(check_only: bool = False, check: bool = True, seeds: tuple = (0,)) -> dict:
+def run(check_only: bool = False, check: bool = True, seeds: tuple = (0,), tag: str = TAG) -> dict:
+    """tag comes from the Mac: HALO_IMAGE is not set inside the container."""
     import subprocess
     import time
 
-    out = Path(MNT) / "repro" / ("out" if TAG == "hopper-1.3.1" else f"out-{TAG}")
+    out = Path(MNT) / "repro" / ("out" if tag == "hopper-1.3.1" else f"out-{tag}")
     out.mkdir(parents=True, exist_ok=True)
 
     def call(name, *args):
@@ -66,7 +67,7 @@ def run(check_only: bool = False, check: bool = True, seeds: tuple = (0,)) -> di
 
     import transformers
 
-    res = {"image": TAG, "transformers": transformers.__version__, "check": [], "time": []}
+    res = {"image": tag, "transformers": transformers.__version__, "check": [], "time": []}
     for model, tag in ((BASE, "base"), (OURS, "ours")) if check else ():
         res["check"].append(call(f"check-{tag}-b1", "--model", model, "--limit", "2000", "--batch", "1"))
         res["check"].append(call(f"check-{tag}-grouped", "--model", model, "--limit", "2000"))
@@ -95,4 +96,4 @@ def main(check_only: bool = False, no_check: bool = False, seeds: str = "0") -> 
         for name in ("stage_b_test.jsonl", "stage_b_clusters_test.jsonl"):
             local = hf_hub_download("cofferdamxyz/cofferdam-system-one-data", f"data/{name}", repo_type="dataset")
             up.put_file(local, f"/repro/data/{name}")
-    print(json.dumps(run.remote(check_only, not no_check, tuple(int(x) for x in seeds.split(","))), indent=1))
+    print(json.dumps(run.remote(check_only, not no_check, tuple(int(x) for x in seeds.split(",")), TAG), indent=1))

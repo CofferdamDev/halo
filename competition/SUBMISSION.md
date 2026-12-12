@@ -25,7 +25,8 @@ whole ISCO-08 minor groups, ESCO subtrees and skills. The code is in `occupation
 ## Result
 
 Accuracy of the most probable option letter over all 37,145 System One test questions: 0.5577 for the untuned
-google/gemma-4-E2B-it, 0.7385 for System One (bf16, one H100, eval seed 0, training seed 0).
+google/gemma-4-E2B-it, 0.7385 for System One (bf16, one H100, Halo's hopper-1.3.0 image, training seed 0; eval seeds
+0, 1 and 2, three launches per model, gave the same accuracies).
 
 - snap (5,890 questions): 0.607 → 0.847
 - skill held (13,294): 0.487 → 0.772
@@ -40,8 +41,8 @@ python3 occupations/reproduce.py score --seed 0 --out /tmp/reproduce-out
 python3 occupations/reproduce.py score --model google/gemma-4-E2B-it --seed 0 --out /tmp/reproduce-out
 ```
 
-One GPU, measured on an H100: 2.4 minutes per model from launch to exit, model load included, in Halo's own
-image with nothing installed.
+One GPU, measured on an H100 in Halo's hopper-1.3.0 image with nothing installed: 2.7 minutes per model from launch
+to exit, model load included, and 3.8 the first time, with the base model's download.
 
 ## What it builds on
 

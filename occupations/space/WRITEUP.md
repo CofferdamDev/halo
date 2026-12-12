@@ -200,8 +200,9 @@ python3 reproduce.py score --seed 0                                  # System On
 
 Each prints accuracy per question type and over all questions, with a 95% interval
 that resamples clusters, and ends with a `RESULT` line. The seed moves only the
-interval; the answers never depend on it. In Halo's Hopper image on one H100, each
-command took a little over 2 minutes from launch to exit, model load included.
+interval; the answers never depend on it. In Halo 1.3.0's Hopper image on one H100,
+each command took 2.7 minutes from launch to exit, model load included (3.8 the first
+time, with the base model's download), and three seeds gave the same accuracies.
 Over all questions the base scored 0.558 and System One 0.739. Every accuracy in the
 table above came back within 0.001, except the base's seniority: 0.350 against 0.343,
 one question of 137. (System One was read from a copy of its Hub files, because the
@@ -238,7 +239,7 @@ down to the library versions vLLM pins.
   | The retriever's search over 229,645 labels, tuned and stock | 1× H100 | 5,890 test queries |
   | The bf16 and 4-bit (NF4) comparison through transformers | 1× H100 | 10,162 questions |
   | `reproduce.py all` from the Hub, as a judge would run it, with vLLM | 1× H100 | about 20 minutes |
-  | `reproduce.py score` on the base and on System One in Halo's Hopper image, nothing installed, after a 2,000-question check of the batching | 1× H100 | about 10 minutes |
+  | `reproduce.py score` on the base and on System One in Halo's Hopper image, nothing installed: a 2,000-question check of the batching, then three seeds per model in 1.3.0's image | 1× H100 | about 10 and 17 minutes |
   | Conversion of System One to LiteRT-LM's 4-bit phone format | CPU containers | about 13 minutes per export |
   | Beyond the entry: Gemma 4 26B-A4B writing candidate labels for 13,376 concepts in three languages, checked by Qwen3 32B (vLLM) | 1× H100 | 19 and 29 minutes |
 
