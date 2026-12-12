@@ -1,0 +1,50 @@
+{
+ "check": [
+  {
+   "step": "check-base-b1",
+   "wall_seconds": 128.3,
+   "result": "RESULT accuracy 0.5505 (google/gemma-4-E2B-it, test, read in 122 s)"
+  },
+  {
+   "step": "check-base-grouped",
+   "wall_seconds": 42.7,
+   "result": "RESULT accuracy 0.5505 (google/gemma-4-E2B-it, test, read in 39 s)"
+  },
+  {
+   "model": "base",
+   "questions": 2000,
+   "same_answer": 1998,
+   "max_abs_logprob_diff": 0.5462522506713867,
+   "mean_abs_logprob_diff": 0.03620119898482331
+  },
+  {
+   "step": "check-ours-b1",
+   "wall_seconds": 108.3,
+   "result": "RESULT accuracy 0.7330 (/mnt/halo/merged/e2b-stage-b-text, test, read in 104 s)"
+  },
+  {
+   "step": "check-ours-grouped",
+   "wall_seconds": 41.3,
+   "result": "RESULT accuracy 0.7330 (/mnt/halo/merged/e2b-stage-b-text, test, read in 37 s)"
+  },
+  {
+   "model": "ours",
+   "questions": 2000,
+   "same_answer": 1993,
+   "max_abs_logprob_diff": 0.24683475494384766,
+   "mean_abs_logprob_diff": 0.01260391514877648
+  }
+ ],
+ "time": [
+  {
+   "step": "test-base",
+   "wall_seconds": 143.3,
+   "result": "RESULT accuracy 0.5577 (google/gemma-4-E2B-it, test, read in 120 s)"
+  },
+  {
+   "step": "test-ours",
+   "wall_seconds": 137.3,
+   "result": "RESULT accuracy 0.7385 (/mnt/halo/merged/e2b-stage-b-text, test, read in 114 s)"
+  }
+ ]
+}

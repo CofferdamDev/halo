@@ -95,7 +95,7 @@ class Submit(unittest.TestCase):
         cmd = self.submit(["submit", "train", "--run", "e2b-stage-a"])
         self.assertIn("h200", cmd)
         self.assertEqual(cmd[cmd.index("--namespace") + 1], "someone")
-        self.assertIn("public.ecr.aws/whitecircle/halo:hopper-1.3.0", cmd)
+        self.assertIn("public.ecr.aws/whitecircle/halo:hopper-1.3.1", cmd)
         self.assertIn("hf://buckets/someone/halo-runs:/outputs", cmd)
         self.assertEqual(cmd[-3:-1], ["bash", "-lc"])
         self.assertEqual(cmd[-1], "python /code/job.py train --run e2b-stage-a")
@@ -104,7 +104,7 @@ class Submit(unittest.TestCase):
         cmd = self.submit(["submit", "decide", "--rows", "r.json", "--model-dir", "/outputs/merged/x",
                            "--name", "x", "--dry-run"])
         self.assertIn("--dry-run", cmd)
-        self.assertIn("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0", cmd)
+        self.assertIn("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1", cmd)
         self.assertIn("$PY /code/job.py decide --run e2b-stage-a --rows r.json --model-dir "
                       "/outputs/merged/x --name x", cmd[-1])
 

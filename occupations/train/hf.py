@@ -36,7 +36,7 @@ from pathlib import Path
 from train.runs import MOUNT, paths, run_of
 
 HF = ["uvx", "--from", "huggingface_hub>=1.8", "hf"]
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 HOPPER = f"public.ecr.aws/whitecircle/halo:hopper-{VERSION}"
 VLLM = f"public.ecr.aws/whitecircle/halo:vllm-0.32.0-{VERSION}"
 BUCKET = "halo-runs"

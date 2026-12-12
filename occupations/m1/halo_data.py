@@ -35,6 +35,7 @@ from stageb.snap import fold
 
 QUERY = "task: search result | query: "
 DOCUMENT = "title: none | text: "
+TRAIN_COLUMNS = ("anchor", "positive", "negative")
 
 
 def positive(kind, lang, uri, query):
@@ -71,7 +72,12 @@ def build(stage_b):
                 for q in map(json.loads, f)]
     meta = json.loads(Path(stage_b, "cache", "registry.meta.json").read_text(encoding="utf-8"))["meta"]
     files["eval/labels.jsonl"] = [{k: m[k] for k in ("concept", "kind", "lang", "label")} for m in meta]
-    text = {name: "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
+    # Halo's trainer (sentence-transformers) reads the columns by position: anchor,
+    # positive, negative. Sorted keys put "negative" second, and the first eg2-m1 run
+    # (2026-12-08) learned to pull each query towards its hard negative.
+    text = {name: "".join(json.dumps({k: r[k] for k in TRAIN_COLUMNS if k in r} if name.startswith("train.")
+                                     else r, ensure_ascii=False, sort_keys=not name.startswith("train."))
+                          + "\n" for r in rows)
             for name, rows in files.items()}
     manifest = {"prompts": {"query": QUERY, "document": DOCUMENT},
                 "counts": {**{n: len(r) for n, r in files.items()}, **counts},

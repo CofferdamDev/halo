@@ -1,0 +1,46 @@
+{
+ "model": "google/gemma-4-E2B-it",
+ "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+ "split": "test",
+ "engine": "transformers",
+ "seed": 0,
+ "seconds": 119.7,
+ "types": {
+  "snap": {
+   "questions": 5890,
+   "accuracy": 0.6066,
+   "lo": 0.5926,
+   "hi": 0.6207
+  },
+  "skill-held": {
+   "questions": 13294,
+   "accuracy": 0.4875,
+   "lo": 0.479,
+   "hi": 0.4962
+  },
+  "requirement-level": {
+   "questions": 13294,
+   "accuracy": 0.5795,
+   "lo": 0.5713,
+   "hi": 0.588
+  },
+  "fit": {
+   "questions": 4530,
+   "accuracy": 0.6422,
+   "lo": 0.6306,
+   "hi": 0.6537
+  },
+  "seniority": {
+   "questions": 137,
+   "accuracy": 0.3504,
+   "lo": 0.2701,
+   "hi": 0.438
+  },
+  "all": {
+   "questions": 37145,
+   "accuracy": 0.5577,
+   "lo": 0.552,
+   "hi": 0.5635
+  }
+ }
+}

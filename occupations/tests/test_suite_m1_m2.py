@@ -122,6 +122,19 @@ class M1Files(unittest.TestCase):
             self.assertNotEqual(r["positive"], r["negative"])
             self.assertNotEqual(r["anchor"][len(QUERY):], r["positive"][len(DOCUMENT):])
 
+    def test_halo_rows_put_their_columns_in_the_trainers_order(self):
+        """Halo's trainer reads anchor, positive, negative by position, not by name:
+        sorted keys put "negative" second, and the first eg2-m1 run (2026-12-08)
+        learned to pull every query towards its hard negative (dev recall@1 0.15)."""
+        for name, order in (("train.triplets.jsonl", ["anchor", "positive", "negative"]),
+                            ("train.pairs.jsonl", ["anchor", "positive"])):
+            path = OUT / "m1" / "halo" / name
+            if not path.is_file():
+                self.skipTest(f"{path} is not built")
+            with open(path, encoding="utf-8") as f:
+                for _, line in zip(range(2000), f):
+                    self.assertEqual(list(json.loads(line)), order, name)
+
 
 if __name__ == "__main__":
     unittest.main()

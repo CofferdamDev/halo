@@ -1,0 +1,6 @@
+torch
+torchvision
+transformers==5.26.0
+sentence-transformers>=6.1
+huggingface_hub>=1.8
+numpy

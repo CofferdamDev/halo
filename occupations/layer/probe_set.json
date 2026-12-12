@@ -1,0 +1,388 @@
+{
+ "about": "The 44 phrases of the probe of 2026-12-09 (halo/out/probe-2026-12-09.md), written by hand, judged against ESCO v1.2.1 with no seafarer's review. A fixed check set for the generated layer (decision 0120 rule 5): the test, never an input to the generator and never a label of the layer. 'expected' lists the concepts accepted as right; an empty list means ESCO has no concept for the phrase (an honest none).",
+ "rows": [
+  {
+   "n": 1,
+   "phrase": "Segundo Oficial de Máquinas",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 2,
+   "phrase": "Second Engineer",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 3,
+   "phrase": "Segundo Oficial de Máquinas",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 4,
+   "phrase": "Segundo Maquinista",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 5,
+   "phrase": "Oficial de Máquinas",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 6,
+   "phrase": "Primeiro Oficial de Máquinas",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 7,
+   "phrase": "Chefe de Máquinas",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/cd19e8d1-6abd-4c99-a9bb-85e7c30aca31"
+   ]
+  },
+  {
+   "n": 8,
+   "phrase": "2nd Engineer",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9dbbeb2c-0d51-4c03-8ef6-8dfa7360db22",
+    "http://data.europa.eu/esco/occupation/6ce86c90-36cc-43ef-a1e0-885d8151f976"
+   ]
+  },
+  {
+   "n": 9,
+   "phrase": "Chief Mate",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/e3df1f82-3df9-41e5-8487-635e184653d1"
+   ]
+  },
+  {
+   "n": 10,
+   "phrase": "Imediato",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/e3df1f82-3df9-41e5-8487-635e184653d1"
+   ]
+  },
+  {
+   "n": 11,
+   "phrase": "Third Officer",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/e3df1f82-3df9-41e5-8487-635e184653d1"
+   ]
+  },
+  {
+   "n": 12,
+   "phrase": "Capitán de barco",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/f2a416b8-c7e4-49ee-964d-a49f6af79b84"
+   ]
+  },
+  {
+   "n": 13,
+   "phrase": "Bosun",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/2e46a2a3-4d33-469e-8d50-588cc17e6bed"
+   ]
+  },
+  {
+   "n": 14,
+   "phrase": "Contramestre",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/2e46a2a3-4d33-469e-8d50-588cc17e6bed"
+   ]
+  },
+  {
+   "n": 15,
+   "phrase": "AB seaman",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/bd22a34c-1dc2-48df-a254-66e5d03dec12"
+   ]
+  },
+  {
+   "n": 16,
+   "phrase": "Marinheiro de convés",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/ddb3e6a4-5bae-480a-a49a-748f93022892"
+   ]
+  },
+  {
+   "n": 17,
+   "phrase": "Oiler",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/23eddde2-5e8b-4953-b275-cdc864e6d976"
+   ]
+  },
+  {
+   "n": 18,
+   "phrase": "Engrasador de máquinas de barco",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 19,
+   "phrase": "Ship's cook",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 20,
+   "phrase": "Cozinheiro de bordo",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 21,
+   "phrase": "ETO",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9422c30d-c5ef-4fcc-a493-d67ee42189c0"
+   ]
+  },
+  {
+   "n": 22,
+   "phrase": "Electro-Technical Officer",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9422c30d-c5ef-4fcc-a493-d67ee42189c0"
+   ]
+  },
+  {
+   "n": 23,
+   "phrase": "Oficial electrotécnico",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/9422c30d-c5ef-4fcc-a493-d67ee42189c0"
+   ]
+  },
+  {
+   "n": 24,
+   "phrase": "DP operator",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 25,
+   "phrase": "Engine cadet",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 26,
+   "phrase": "nurse",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/8d3e8aaa-791b-4c75-a465-f3f827028f50"
+   ]
+  },
+  {
+   "n": 27,
+   "phrase": "encanador",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/ed3cf43d-c2c1-4c46-82fc-1375e27e0290"
+   ]
+  },
+  {
+   "n": 28,
+   "phrase": "pedreiro",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/05f321f8-055b-407d-bf19-e0ddabda56b7"
+   ]
+  },
+  {
+   "n": 29,
+   "phrase": "motoboy",
+   "lang": "pt",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/b5f6bb2c-0602-484d-a87f-9cac33f83010"
+   ]
+  },
+  {
+   "n": 30,
+   "phrase": "camarera de piso",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/731ecac4-06e8-4ec2-a559-101fecbd9183"
+   ]
+  },
+  {
+   "n": 31,
+   "phrase": "frontend dev",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/866c7813-2c03-47d7-9bdc-192cfbace57c"
+   ]
+  },
+  {
+   "n": 32,
+   "phrase": "HR manager",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/f605bcd2-90b6-45a0-a558-d05016d68a77"
+   ]
+  },
+  {
+   "n": 33,
+   "phrase": "carretillero",
+   "lang": "es",
+   "kind": "occupation",
+   "expected": [
+    "http://data.europa.eu/esco/occupation/eeac6251-1974-42f5-91ed-513c6c883755"
+   ]
+  },
+  {
+   "n": 34,
+   "phrase": "MIG welding",
+   "lang": "en",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/f015c5d5-6a1c-4f63-9012-a05f4f34105e"
+   ]
+  },
+  {
+   "n": 35,
+   "phrase": "soldar con TIG",
+   "lang": "es",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/a51adea8-bf02-488a-a0d8-b0961caca5b0"
+   ]
+  },
+  {
+   "n": 36,
+   "phrase": "atendimento ao cliente",
+   "lang": "pt",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/15a33d76-4640-438d-ae64-fdc0c1d3eebc"
+   ]
+  },
+  {
+   "n": 37,
+   "phrase": "Excel",
+   "lang": "en",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/1973c966-f236-40c9-b2d4-5d71a89019be"
+   ]
+  },
+  {
+   "n": 38,
+   "phrase": "STCW basic safety training",
+   "lang": "en",
+   "kind": "skill",
+   "expected": []
+  },
+  {
+   "n": 39,
+   "phrase": "inglês fluente",
+   "lang": "pt",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/6d3edede-8951-4621-a835-e04323300fa0"
+   ]
+  },
+  {
+   "n": 40,
+   "phrase": "manejo de montacargas",
+   "lang": "es",
+   "kind": "skill",
+   "expected": [
+    "http://data.europa.eu/esco/skill/28cb374e-6261-4133-8371-f9a5470145da"
+   ]
+  },
+  {
+   "n": 41,
+   "phrase": "asdfgh qwerty",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 42,
+   "phrase": "purple Monday sandwich",
+   "lang": "en",
+   "kind": "occupation",
+   "expected": []
+  },
+  {
+   "n": 43,
+   "phrase": "banana telefónica",
+   "lang": "es",
+   "kind": "skill",
+   "expected": []
+  },
+  {
+   "n": 44,
+   "phrase": "gosto muito do meu cachorro",
+   "lang": "pt",
+   "kind": "skill",
+   "expected": []
+  }
+ ]
+}

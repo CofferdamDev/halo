@@ -10,7 +10,12 @@ user turn and option letters, never the answer) and submits one decide job
 per model through train/hf.py; MODEL_DIR is a folder in the bucket such as
 /outputs/merged/e2b-stage-b. Each job writes
 preds/stage-b-<side>.json.<name>.decide.json; `fetch` copies them to
-out/decide/<name>.json. `score` turns each
+out/decide/<name>.json. With --via modal both go through the deployed
+halo-predict app instead (`uvx modal deploy train/predict_modal.py`, then
+`uvx --from modal python -m train.decide run --via modal ...`): the rows are
+staged on the Volume in parts, MODEL_DIR is a Volume folder such as
+/mnt/halo/merged/e2b-stage-b, and results land as preds/<name>.decide.json.
+`score` turns each
 row's label log-probabilities into a softmax at a temperature and reports,
 per question type: accuracy, negative log-likelihood, Brier score, expected
 calibration error (10 bins), and the coverage at which the most confident
@@ -41,6 +46,8 @@ def load_rows(stage_b, side):
 
 
 def run(a):
+    if getattr(a, "via", "hf") == "modal":
+        return run_modal(a)
     from train import hf
 
     rows = load_rows(a.stage_b, a.side)
@@ -56,7 +63,38 @@ def run(a):
         hf.main(["submit", "decide", "--rows", name, "--model-dir", model_dir, "--name", model])
 
 
+def run_modal(a):
+    import zlib
+
+    import modal
+
+    rows = load_rows(a.stage_b, a.side)
+    packed = zlib.compress(json.dumps([{k: r[k] for k in ("id", "user", "labels")} for r in rows],
+                                      ensure_ascii=False).encode(), 9)
+    stage = modal.Function.from_name("halo-predict", "stage_rows")
+    decide = modal.Function.from_name("halo-predict", "decide")
+    size = 1_500_000
+    parts = [packed[i : i + size] for i in range(0, len(packed), size)]
+    for i, c in enumerate(parts):
+        path = stage.remote(f"stage-b-{a.side}", c, i, len(parts))
+    print(len(rows), "rows staged at", path)
+    for spec in a.name:
+        model, model_dir = spec.split("=", 1)
+        call = decide.spawn(path, model_dir, f"{model}.decide")
+        print(model, call.object_id)
+
+
 def fetch(a):
+    if getattr(a, "via", "hf") == "modal":
+        import modal
+
+        vol = modal.Volume.from_name("halo-runs", version=2)
+        Path("out/decide").mkdir(parents=True, exist_ok=True)
+        for name in a.name:
+            data = b"".join(vol.read_file(f"preds/{name}.decide.json"))
+            Path("out/decide", f"{name}.json").write_bytes(data)
+            print(name, len(json.loads(data)["rows"]), "rows")
+        return
     from train import hf
 
     for name in a.name:
@@ -134,7 +172,7 @@ def score(a):
         print("==", name)
         for t, m in out.items():
             print(f"  {t:18s} acc {m['t1']['accuracy']:.3f}  nll@1 {m['t1']['nll']:.3f}  "
-                  f"ece@3.5 {m['t3.5']['ece']:.3f}  T* {m['fitted_t']:.1f} ece@T* {m['fitted_on_second_half']['ece']:.3f}  "
+                  f"ece(T=3.5) {m['t3.5']['ece']:.3f}  T* {m['fitted_t']:.1f} ece(T*) {m['fitted_on_second_half']['ece']:.3f}  "
                   f"cov@95 {m['t1']['coverage_at_95']:.2f}")
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -210,6 +248,7 @@ def main(argv=None):
     p.add_argument("cmd", choices=("run", "fetch", "score", "compare"))
     p.add_argument("--stage-b")
     p.add_argument("--side", default="dev")
+    p.add_argument("--via", choices=("hf", "modal"), default="hf", help="run and fetch: where the readout runs")
     p.add_argument("--name", nargs="+", required=True)
     p.add_argument("--out")
     a = p.parse_args(argv)

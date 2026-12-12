@@ -5,41 +5,59 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-gemma
+- Model: google/gemma-4-E2B-it
+- Category (optimization tracks): not an optimization track
+- Reference row (optimization tracks): none
+- Best-use tracks: modal
+- Team lead: <!-- @github-handle: the founder fills this in -->
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-trained Gemma 4 E2B with Halo into System One, a model small enough for a phone that names the
+occupation or skill in people's own words (English, Spanish, Portuguese) against ESCO. Two LoRA SFT stages:
+knowledge, then lettered multiple-choice decisions, read from the option letters' next-token log-probabilities
+as LiteRT-LM's Decision API reads an on-device model. A tuned EmbeddingGemma 2 retrieves the options. All data
+are built from ESCO v1.2.1, O*NET 31.0 and their crosswalk, with no generated text, and the test set holds out
+whole ISCO-08 minor groups, ESCO subtrees and skills. The code is in `occupations/`; the write-up is on the Space.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Accuracy of the most probable option letter over all 37,145 System One test questions: 0.5577 for the untuned
+google/gemma-4-E2B-it, 0.7385 for System One (bf16, one H100, eval seed 0, training seed 0).
+
+- snap (5,890 questions): 0.607 → 0.847
+- skill held (13,294): 0.487 → 0.772
+- requirement level (13,294): 0.580 → 0.635
+- fit (4,530): 0.642 → 0.806
+- seniority (137): 0.350 → 0.664
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python3 occupations/reproduce.py score --seed 0 --out /tmp/reproduce-out
+python3 occupations/reproduce.py score --model google/gemma-4-E2B-it --seed 0 --out /tmp/reproduce-out
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU, measured on an H100: 2.4 minutes per model from launch to exit, model load included, in Halo's own
+image with nothing installed.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+<!-- The founder confirms this list; the same entries go in builds_on. -->
+Google's google/gemma-4-E2B-it and google/embeddinggemma-2 (Apache-2.0); the ESCO classification v1.2.1 of the
+European Commission; the O*NET 31.0 Database (USDOL/ETA, CC BY 4.0) and the ESCO-O*NET crosswalk; ISCO-08 (ILO).
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+System One reads CVs worse than the stock model, so on a phone it would run beside it, for these questions only.
+Requirement level gains least, seniority has only 137 test questions, and the retriever does not improve on
+occupations. Handing unsure answers to a larger model is measured, not built. At 4 bits the confidence shifts, so
+thresholds must be fitted on the phone's file.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD: the founder fills this in -->

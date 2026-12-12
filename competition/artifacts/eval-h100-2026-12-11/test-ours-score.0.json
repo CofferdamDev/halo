@@ -1,0 +1,46 @@
+{
+ "model": "/mnt/halo/merged/e2b-stage-b-text",
+ "revision": null,
+ "split": "test",
+ "engine": "transformers",
+ "seed": 0,
+ "seconds": 113.5,
+ "types": {
+  "snap": {
+   "questions": 5890,
+   "accuracy": 0.8472,
+   "lo": 0.8364,
+   "hi": 0.8579
+  },
+  "skill-held": {
+   "questions": 13294,
+   "accuracy": 0.7718,
+   "lo": 0.7644,
+   "hi": 0.7795
+  },
+  "requirement-level": {
+   "questions": 13294,
+   "accuracy": 0.6346,
+   "lo": 0.6261,
+   "hi": 0.6435
+  },
+  "fit": {
+   "questions": 4530,
+   "accuracy": 0.8064,
+   "lo": 0.7949,
+   "hi": 0.8175
+  },
+  "seniority": {
+   "questions": 137,
+   "accuracy": 0.6642,
+   "lo": 0.5839,
+   "hi": 0.7372
+  },
+  "all": {
+   "questions": 37145,
+   "accuracy": 0.7385,
+   "lo": 0.7329,
+   "hi": 0.744
+  }
+ }
+}

@@ -822,7 +822,7 @@ tuned EmbeddingGemma 2 and measures recall@1 and @5 the same way.
 ## Training on Hugging Face Jobs
 
 M3 (Gemma 4 E2B, two stages) and M1's Halo fine-tune (EmbeddingGemma 2) train
-with Halo 1.3.0 on one H200 on Hugging Face Jobs. `train/runs.py` keeps every
+with Halo 1.3.1 on one H200 on Hugging Face Jobs. `train/runs.py` keeps every
 run's settings, `train/job.py` is what a job runs inside Halo's image, and
 `train/hf.py` submits it from the Mac through the `hf` CLI and its login. The
 private bucket `halo-runs`, mounted at `/outputs`, holds base models, training
@@ -862,9 +862,173 @@ The `stage-a` file is 137,183 rows (sha256 `25f73fb2…`) and the `stage-b` file
 90,772 rows (sha256 `a3b452db…`), both built from the mix of sha256
 `4758c03f…`. They are the same bytes the first runs trained on: those ran on
 Modal from 2026-11-30 to 2026-12-02, and their checkpoints were lost with that
-account on 2026-12-07. The Modal scripts are in git history.
+account on 2026-12-07.
 `tests/test_train_hf.py` checks the run paths, the Halo config, the job
 command and that no gold answer is sent.
+
+## Training on Modal
+
+The Modal scripts came back on 2026-12-08 for a new Modal account, with the
+same runs as `train/runs.py`: `train/sft_modal.py` (one B200: upload, fetch,
+strip-audio, check, train, merge) and `train/predict_modal.py` (vLLM on one
+H100: answers an eval set, and its `decide` readout for Stage B). Their
+headers give the commands; the Volume `halo-runs` is created at first use.
+`train.decide run` and `fetch` take `--via modal` for the deployed
+`halo-predict` app. M1's embed-search runs only on Hugging Face Jobs.
+
+    uvx modal token new                                            once, by hand
+    gzip -k A.jsonl
+    uvx modal run train/sft_modal.py --run e2b-stage-a --stage upload --data A.jsonl.gz
+    uvx modal run train/sft_modal.py --run e2b-stage-a --stage fetch
+    uvx modal run train/sft_modal.py --run e2b-stage-a --stage strip-audio
+    uvx modal run train/sft_modal.py --run e2b-stage-a --stage check
+    uvx modal run --detach train/sft_modal.py --run e2b-stage-a --stage train
+    uvx modal run train/sft_modal.py --run e2b-stage-a --stage merge
+    uvx modal run train/sft_modal.py --run e2b-stage-b --stage upload --data B.jsonl.gz
+    uvx modal run --detach train/sft_modal.py --run e2b-stage-b --stage train
+    uvx modal run train/sft_modal.py --run e2b-stage-b --stage merge
+
+## System One as a LiteRT-LM file
+
+Can the tuned E2B (Stage B, text only) replace the stock
+`gemma-4-E2B-it.litertlm` that `cofferdam-app` ships as Cofferdam Local's
+reader? Measured on the Mac on 2026-12-09; nothing shipped.
+`train/litert_modal.py` puts the tuned language model back beside the stock
+towers and exports it with litert-torch's Gemma 4 exporter at 4 bits (its
+header has the commands and why Converter V2 is not used);
+`train/litert_decide.py` asks Stage B's dev questions through LiteRT-LM's
+Decision API (the nightly wheel's C library, through ctypes) and scores them
+as `train.decide` does.
+
+    uvx modal run train/litert_modal.py --stage assemble
+    uvx modal run --detach train/litert_modal.py --stage export --runs s1-octav,stock-octav
+    uv run --with litert-lm-api-nightly==0.21.0.dev20261207 python3 -m train.litert_decide run \
+        --rows stage_b_dev.jsonl --model model.litertlm --name s1-octav-v1.gpu32 --backend gpu --activation f32
+    python3 -m train.litert_decide score --rows stage_b_dev.jsonl \
+        --name stock-shipped.gpu32 stock-octav-v1.gpu32 s1-octav-v1.gpu32 --bf16 out/decide/e2b-stage-b-text.json
+
+Decision accuracy on all 10,162 dev rows (Metal, f32, LiteRT-LM's 3.5), beside
+the one-question-at-a-time vLLM bf16 readout of the same model:
+
+| Type | Stock app file | Stock re-export, 4-bit | System One, 4-bit | System One, bf16 |
+|---|---|---|---|---|
+| snap | 0.627 | 0.572 | 0.840 | 0.852 |
+| skill-held | 0.484 | 0.491 | 0.738 | 0.771 |
+| requirement-level | 0.572 | 0.525 | 0.593 | 0.632 |
+| fit | 0.600 | 0.282 | 0.767 | 0.763 |
+| seniority (35 rows) | 0.400 | 0.400 | 0.800 | 0.743 |
+
+Quantization keeps the accuracy within four points but moves the confidence:
+the share of skill-held answers at 95% falls from 0.26 to 0.03, so a cascade
+threshold would have to be fitted on the phone's file.
+
+The export is 3.02 GB (the app's file 2.59 GB: no audio tower here, but the
+decoder's weights are 1.14 GB against 0.82 GB and its KV cache is float, not
+int8), loads, and decodes CVs at 12.6 tokens a second on the Mac's CPU against
+the app file's 17.2 without its drafter and 27.1 with it. No drafter can come
+with it: the public exporter's `verify` signature fails to trace, and the app
+file's drafter reads an int8 KV cache the exporter cannot write.
+
+Reading CVs (the real-resume benchmark, the 20 resumes of 2026-10-30, CPU,
+text layer, counts only): the stock file reads 20 of 20 with 98% of jobs, 96%
+of titles, 98% of start dates and 93% of schools; System One reads 19 of 20
+with 41% of jobs, 40% of titles, 35% of start dates and 73% of schools, and
+0.74 spurious jobs a resume. Stage B taught one-letter answers, and the reader's
+long JSON answer is lost (median answer about 440 tokens against the stock
+file's 900). The stock E2B through the same exporter reads 14 of 20 (six
+answers run to the 4,000-token cap) with 91% of jobs, 90% of titles and 85% of
+start dates at 13.2 tokens a second: the exporter costs some of it, the
+fine-tune most.
+
+So System One stays off the phone as the reader. On the phone it would be a
+second model or an adapter beside the stock reader, for the Decision API's
+questions only; whether LiteRT-LM can load a LoRA over the app's file is not
+measured here.
+
+## The generated Cofferdam layer (decision 0120, phase 1)
+
+Not part of the Halo entry, which keeps its models and data. `layer/` builds
+the generated layer over ESCO from local sources only (the scope of
+2026-12-09: no new download, no national file yet). Outputs go to
+`out/layer/`; nothing in it is published.
+
+    python3 -m layer.coverage                         labels per concept in en, es, pt; the thin ones (free)
+    python3 -m layer.sample --run sample-1            ~200 concepts: the probe's, their neighbours, thin ones
+    uvx modal run train/layer_modal.py::fetch_model   Gemma 4 26B-A4B to the Volume, once (CPU)
+    uvx modal run --detach train/layer_modal.py --stage generate --run sample-1
+    python3 -m layer.checks --run sample-1 --prepare
+    uvx modal run train/layer_modal.py --stage describe --run sample-1
+    python3 -m layer.checks --run sample-1
+
+- **What the generator reads**: a concept's own ESCO v1.2.1 text in en, es
+  and pt (labels, English description, ISCO group title, broader and narrower
+  concepts) and its neighbours' names; never a code, never a probe phrase, and
+  not the labels that are the retriever's dev and test queries (a generated
+  label equal to one is counted as a rediscovery). It proposes pt-BR, es-MX
+  and US English labels, ranks, abbreviations, tool names, a one-line field
+  description per language, and up to three missing concepts. The answer is
+  held to a JSON schema whose only allowed concept is the URI asked about.
+- **Checks** (`layer/checks.py`): collisions with another concept's labels
+  (ESCO in every language and the search index), the same label proposed for
+  two concepts, ISCO group titles, O*NET titles the ESCO-O*NET crosswalk ties
+  to other concepts, and the label's cosine with its own concept's ESCO
+  description against its neighbours' with the stock EmbeddingGemma 2, with
+  bars set by ESCO's own labels of the same concepts, and a word of an es or
+  pt label that only the other language's ESCO text uses. Any failure makes
+  the entry `ambiguous`; no entry is edited by hand.
+- **The bake-off** (`layer/bakeoff.py`, ruling 1 of 2026-12-09): Gemma 4
+  26B-A4B against Qwen3 32B on 300 concepts, English scored by held-out O*NET
+  titles. Run bakeoff-1 (2026-12-09, about $2.8): Gemma won (60 titles against
+  42, 13.5% precision against 9.1%, 7x faster); 71 of 80 active labels right
+  by one reading. The loser's self-check (`--verify-prepare`, `generate
+  --requests verify.requests.jsonl --tag .verify`, `--verify-apply`) records
+  `verified` per label: kept labels read 93% right.
+- **The full run** (thin-1, 2026-12-09, about $5.4 of a $10 cap): Gemma on
+  the 13,376 concepts with at most one es or pt label in the index (`python3
+  -m layer.sample --run thin-1 --thin`), Qwen's self-check on every label.
+  97,092 labels: 77,910 active, 61,287 kept by the self-check, 52,101 both;
+  11,812 concepts gain at least one label that is both. By one reading of a
+  sample, 46 of 50 labels that are both are right and about 24 of 30 active
+  labels the self-check dropped are right too: the self-check is strict, not
+  wrong. Tool names fail both checks (228 have an O*NET tool behind them; the
+  self-check keeps 3, the description check passes 9), so tools need their
+  own gate. Both, by batch: 34% (`en-25`) to 67% (`es-00`). The summary is
+  `out/layer/thin-1.full.md`.
+- **The keep rule and the tool gate** (the founder, 2026-12-09): a label is
+  kept when it is active and the self-check keeps it; a tool name when O*NET's
+  software examples name it and no other concept carries it. `--verify-apply`
+  writes `keep`: 51,691 labels of thin-1, 34 of them tools.
+- **The eval gate per batch** (`layer/gate.py`; `--prepare`, `layer_modal.py
+  --stage gate`, then score): M1's search with the stock EmbeddingGemma 2 over
+  the base index, with and without one batch's kept labels, on the 7,470
+  held-out labels of dev and test (pooled) and the check set's 34 phrases with
+  an accepted concept. A batch fails when its change in recall@1 or @5 on all
+  queries lies below zero (95% interval clustered by concept) or its own
+  queries (20 or more) lose recall@5. thin-1 (about $0.25): all 124 batches
+  pass, 30 with a gain and 94 with no measured effect; with every batch,
+  recall@5 rises from 0.9728 to 0.9739 on all queries (interval crossing zero)
+  and by 0.0019 on the run's concepts (interval above zero); Portuguese
+  seafarer titles of the check set move up (rank 7 to 2, 12 to 3, 8 to 3), and
+  two phrases slip a place (Excel 0 to 1, carretillero 3 to 4). The held-out
+  set has few es and pt queries (309 in pt), so the gate catches harm, not
+  which es or pt batch helps.
+- **On the plane** (phase 2, `cofferdam-api`: `src/services/work/layer.ts`,
+  migration `0004_layer.sql`): `test/layer.import.test.ts` (opt-in,
+  `LAYER_IMPORT=1`, local files only) reads `layer.jsonl`, where `keep` alone
+  decides, and writes the load into `out/layer/<run>/plane/`: the SQL for D1,
+  one metadata line per label for `scripts/work/embed-registry.mjs --litert`,
+  and `review.md`. thin-1: 51,691 labels in 124 batches, each label's source
+  `generated:thin-1:<batch>`, so a batch is withdrawn whole. On the plane a
+  generated label never decides without a model: it brings its concept in as a
+  candidate only. Nothing is loaded; the load is the founder's.
+- **Missing concepts** go to `out/layer/candidates.jsonl`, which nothing
+  reads: a new token needs an official file or workers' corrections (rule 4).
+- **The fixed check set** is `layer/probe_set.json`, the probe's 44 phrases of
+  2026-12-09 and the concepts accepted for each. It is the test, never an
+  input (rule 5; `tests/test_layer.py` holds that the request builders do not
+  read it).
+
+Every paid run is priced and approved by the founder before it starts.
 
 ## What never leaves the bench folders
 
@@ -886,7 +1050,7 @@ themselves.
 
 The synthetic résumé and vacancy generator, the hand-checked set for rank,
 regulated and new roles, and the submission files. No run on Hugging Face
-Jobs is recorded here yet.
+Jobs or on the new Modal account is recorded here yet.
 For M1 and M2: the adapter refitted on query-prompt vectors, and M2's weights
 exported for the Worker.
 For the six us-requirements tasks: a simulation of the cluster interval on the
