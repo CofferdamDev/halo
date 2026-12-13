@@ -10,7 +10,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Category (optimization tracks): not an optimization track
 - Reference row (optimization tracks): none
 - Best-use tracks: modal
-- Team lead: <!-- @github-handle: the founder fills this in -->
+- Team lead: @CofferdamDev
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
@@ -63,4 +63,4 @@ thresholds must be fitted on the phone's file.
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD: the founder fills this in -->
+- Rules read and accepted by: @CofferdamDev, 2026-12-13
