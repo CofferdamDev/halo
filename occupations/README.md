@@ -1058,6 +1058,8 @@ new layout, a count of the mix's tokens with Gemma 4 26B's tokeniser (their
 prompts are included in the estimate only), and hand checks of the alias rules
 of `us-role-software` beyond a sample.
 
-No licence is stated yet for the code or for the built data: there is no
-`LICENSE` file, and `NOTICE` gives only the terms and credits of the three
-sources. One has to be chosen before anything is published.
+No licence is stated yet for the code or for the other built data: there is no `LICENSE` file, and `NOTICE`
+gives only the terms and credits of the three sources. One has to be chosen before anything else is published.
+The open Brazilian dataset is the exception: COBRA (`cofferdamxyz/cobra`, public since 2026-12-13, decision
+0132) is CC BY 4.0, and `brdata/release.py` writes its `LICENSE` from `brdata/cc-by-4.0.txt`, the licence's
+legal code as Creative Commons publishes it (its SHA-256 is checked before every release).

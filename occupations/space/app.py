@@ -5,6 +5,10 @@ Two models fine-tuned with Halo for the White Circle Halo competition:
   2. System One (Gemma 4 E2B) reads them as a multiple-choice question and puts its
      probability on one letter, or on "None of these".
 The question is the one System One was trained and tested on, byte for byte.
+
+A revision of the assets with COBRA's files (labels.cobra.jsonl, its vectors and concepts.cobra.jsonl) adds
+COBRA's Brazilian Portuguese labels to what the retriever searches, and the table names a concept by its COBRA
+label in Portuguese; System One's question is unchanged. Without those files the demo is as it was.
 """
 import hashlib
 import json
@@ -14,12 +18,18 @@ import gradio as gr
 import numpy as np
 import torch
 from huggingface_hub import hf_hub_download
+
+try:
+    from huggingface_hub.errors import EntryNotFoundError
+except ImportError:  # older huggingface_hub
+    from huggingface_hub.utils import EntryNotFoundError
 from sentence_transformers import SentenceTransformer
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 RETRIEVER = os.environ.get("RETRIEVER", "cofferdamxyz/cofferdam-embeddinggemma-2-occupations")
 SYSTEM_ONE = os.environ.get("SYSTEM_ONE", "cofferdamxyz/cofferdam-e2b-system-one")
 ASSETS = os.environ.get("ASSETS", "cofferdamxyz/cofferdam-system-one-demo")
+ASSETS_REVISION = os.environ.get("ASSETS_REVISION") or None  # a branch or commit of the assets; None is main
 TOKEN = os.environ.get("HF_TOKEN")  # only while the repositories are private
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -43,12 +53,34 @@ def user_turn(input_text, question, texts):
 def asset(name):
     if os.path.isdir(ASSETS):  # a local copy, for testing
         return os.path.join(ASSETS, name)
-    return hf_hub_download(ASSETS, name, repo_type="dataset", token=TOKEN)
+    return hf_hub_download(ASSETS, name, repo_type="dataset", token=TOKEN, revision=ASSETS_REVISION)
+
+
+def optional_asset(name):
+    """The path of an asset the revision may not have, or None."""
+    if os.path.isdir(ASSETS):
+        path = os.path.join(ASSETS, name)
+        return path if os.path.exists(path) else None
+    try:
+        return asset(name)
+    except EntryNotFoundError:
+        return None
 
 
 labels = [json.loads(l) for l in open(asset("labels.jsonl"), encoding="utf-8")]
 concepts = {r["concept"]: r for r in map(json.loads, open(asset("concepts.jsonl"), encoding="utf-8"))}
 vectors = np.load(asset("labels.eg2-m1.f16.npy")).astype(np.float32)
+# COBRA (Cofferdam Occupations Brazil, CC BY 4.0): Brazilian Portuguese labels, when the revision has them
+cobra_labels, cobra_vectors, cobra_names = (optional_asset(n) for n in (
+    "labels.cobra.jsonl", "labels.cobra.eg2-m1.f16.npy", "concepts.cobra.jsonl"))
+brazil = {}
+if cobra_labels and cobra_vectors and cobra_names:
+    extra = [json.loads(l) for l in open(cobra_labels, encoding="utf-8")]
+    extra_vectors = np.load(cobra_vectors).astype(np.float32)
+    assert len(extra) == len(extra_vectors) and extra_vectors.shape[1] == vectors.shape[1], "COBRA assets disagree"
+    keep = [i for i, r in enumerate(extra) if r["concept"] in concepts]  # a concept the table can name
+    labels, vectors = labels + [extra[i] for i in keep], np.concatenate([vectors, extra_vectors[keep]])
+    brazil = {r["concept"]: r["pref"] for r in map(json.loads, open(cobra_names, encoding="utf-8"))}
 by_kind = {k: np.array([i for i, r in enumerate(labels) if r["kind"] == k]) for k in ("occupation", "skill")}
 
 retriever = SentenceTransformer(RETRIEVER, device=DEVICE, token=TOKEN)
@@ -93,7 +125,7 @@ def answer(phrase, kind, lang):
     cos = dict(found)
     rows = []
     for i, (c, t) in enumerate(options):
-        name = "None of these" if c == "none" else concepts[c][lang]["pref"]
+        name = "None of these" if c == "none" else (lang == "pt" and brazil.get(c)) or concepts[c][lang]["pref"]
         rows.append([LETTERS[i], name, round(100 * p[i], 1), "" if c == "none" else round(cos[c], 3)])
     rows.sort(key=lambda r: -r[2])
     best = rows[0]
@@ -120,7 +152,10 @@ with gr.Blocks(title="Cofferdam System One") as demo:
             "# Cofferdam System One\n"
             "A phrase from a CV or a job ad, in English, Spanish or Portuguese, mapped to the ESCO occupation or "
             "skill it names. The retriever finds the five closest concepts; System One, a Gemma 4 E2B small enough "
-            "for a phone, picks one or says none of them, with a probability for every option.")
+            "for a phone, picks one or says none of them, with a probability for every option."
+            + (" The retriever also searches the Brazilian Portuguese labels of "
+               "[COBRA](https://github.com/cofferdamxyz/cobra) (CC BY 4.0), and a concept is named by its COBRA "
+               "label in Portuguese." if brazil else ""))
         with gr.Row():
             phrase = gr.Textbox(label="Phrase", placeholder="e.g. Chief Mate", scale=3)
             kind = gr.Radio(["occupation", "skill"], value="occupation", label="Kind")

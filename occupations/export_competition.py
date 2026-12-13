@@ -18,12 +18,22 @@ import tarfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# COBRA's builders stay private (workspace decision 0132, ruling 6: data and method only): brdata/, the demo's
+# COBRA embedder and their tests, and the README's section on them. So do the CBO mapping tools, the job-ad
+# title harvester and the OpenAI runner, which are not part of the entry (the founder, 2026-12-13), with their
+# tests and the README's sections on them.
 LEAVE_OUT = ("out/", "profile/", "tests/audit_privacy.py", "tests/test_profile_cv.py",
-             "tests/test_profile_vacancy.py")
+             "tests/test_profile_vacancy.py", "brdata/", "train/cobra_modal.py", "tests/test_brdata.py",
+             "official/cbo.py", "official/cbo_choose.py", "official/cbo_reverse.py", "official/br_titles.py",
+             "train/cbo_modal.py", "train/openai_generate.py", "tests/test_cbo.py", "tests/test_cbo_choose.py",
+             "tests/test_cbo_reverse.py", "tests/test_br_titles.py", "tests/test_openai_generate.py")
 MAX_FILE = 10 * 1024 * 1024
 README_DROP = (
     re.compile(r"^- \*\*Style profiles\*\*.*?(?=^- \*\*)", re.S | re.M),
     re.compile(r"^    python3 -m profile\.\w+\n", re.M),
+    re.compile(r"^## The open Brazilian dataset.*?(?=^## )", re.S | re.M),
+    re.compile(r"^## Brazil's CBO 2002 to ISCO-08.*?(?=^## )", re.S | re.M),
+    re.compile(r"^One exception \(the founder, 2026-12-12\): the Brazilian job-ad titles.*?(?=^## )", re.S | re.M),
 )
 
 

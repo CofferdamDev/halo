@@ -8,6 +8,7 @@
     uvx modal run train/layer_modal.py --stage generate --run bakeoff-1.gemma --model qwen \
         --requests verify.requests.jsonl --tag .verify             the self-check by the other family
     uvx modal run train/layer_modal.py --stage gate --run thin-1.gemma  the eval gate's search (layer.gate)
+    uvx modal run train/layer_modal.py --stage nearest --run br-occ-1.gemma  the open dataset's vector check (brdata)
 
 generate: one request per concept (out/layer/<run>/requests.jsonl, from
 layer.sample: public ESCO text only, no code, no probe phrase), answered by a
@@ -28,6 +29,10 @@ says it is.
 gate: the same embedder, the same prompts, M1's search (train/embed_modal.py):
 each query's 200 nearest base labels and 400 nearest generated labels of its
 kind (out/layer/<run>/gate.in.json from layer.gate, back as gate.json).
+
+nearest: the same embedder and prompts; each label of the open Brazilian dataset (decision 0132, brdata.build)
+against every concept of its kind: its own description's cosine and rank, the nearest other description, the
+nearest other concept's label (out/layer/<run>/nearest.in.json, back as nearest.json).
 
 Priced and approved one run at a time (decision 0120). No token, no retries.
 """
@@ -195,6 +200,60 @@ def gate(run: str) -> dict:
     return {"queries": len(rows), "seconds": out["seconds"], "revision": out["revision"]}
 
 
+@app.function(image=embed_image, gpu="H100", cpu=8, memory=65536, volumes={MNT: volume},
+              timeout=30 * 60, retries=0, max_containers=1)
+def nearest(run: str) -> dict:
+    """The open dataset's vector check (decision 0132, brdata/build.py): each label against every concept of its kind.
+
+    Per label: its cosine with its own concept's description, how many of the kind's descriptions are nearer, the
+    nearest other concept's description, and the nearest label of another concept in the index (ESCO's own
+    labels in the label's language). Query prompt for the label, document prompt for descriptions and index.
+    """
+    import numpy as np
+    import torch
+    from sentence_transformers import SentenceTransformer
+
+    data = json.loads(Path(MNT, "layer", run, "nearest.in.json").read_text(encoding="utf-8"))
+    # labels [{id, text, concept, kind}], descriptions {kind: {uri: text}}, index [{text, concept, kind}]
+    labels, descs, index = data["labels"], data["descriptions"], data["index"]
+    model = SentenceTransformer(EMBEDDER_DIR, device="cuda", model_kwargs={"torch_dtype": torch.bfloat16})
+    enc = dict(batch_size=512, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
+    t = time.time()
+    rows = [None] * len(labels)
+    for kind in sorted(descs):
+        uris = sorted(descs[kind])
+        at = {u: i for i, u in enumerate(uris)}
+        li = [i for i, x in enumerate(labels) if x["kind"] == kind]
+        ix = [r for r in index if r["kind"] == kind]
+        if not li:
+            continue
+        lv = torch.from_numpy(model.encode([QUERY + labels[i]["text"] for i in li], **enc).astype(np.float32)).cuda()
+        dv = torch.from_numpy(model.encode([DOCUMENT + descs[kind][u] for u in uris], **enc).astype(np.float32)).cuda()
+        iv = torch.from_numpy(model.encode([DOCUMENT + r["text"] for r in ix], **enc).astype(np.float32)).cuda()
+        owner = torch.tensor([at.get(r["concept"], -1) for r in ix]).cuda()
+        for b in range(0, len(li), 1024):
+            part = li[b : b + 1024]
+            own_i = torch.tensor([at[labels[i]["concept"]] for i in part]).cuda()
+            sd = lv[b : b + len(part)] @ dv.T
+            own = sd.gather(1, own_i[:, None])[:, 0]
+            rank = (sd > own[:, None]).sum(1)
+            sd.scatter_(1, own_i[:, None], -2.0)
+            od, oj = sd.max(1)
+            si = lv[b : b + len(part)] @ iv.T
+            si[owner[None, :] == own_i[:, None]] = -2.0
+            ol, ok = si.max(1)
+            for r, i in enumerate(part):
+                rows[i] = {"id": labels[i]["id"], "own": round(float(own[r]), 5), "rank": int(rank[r]),
+                           "other_desc": [uris[int(oj[r])], round(float(od[r]), 5)],
+                           "other_label": [ix[int(ok[r])]["concept"], round(float(ol[r]), 5), int(ok[r])]}
+    rev = Path(EMBEDDER_DIR, "REVISION")
+    out = {"rows": [r for r in rows if r], "revision": rev.read_text().strip() if rev.exists() else "",
+           "seconds": round(time.time() - t, 1)}
+    Path(MNT, "layer", run, "nearest.json").write_text(json.dumps(out), encoding="utf-8")
+    volume.commit()
+    return {"rows": len(out["rows"]), "seconds": out["seconds"], "revision": out["revision"]}
+
+
 def _upload(run, name):
     with volume.batch_upload(force=True) as batch:
         batch.put_file(str(OUT / "layer" / run / name), f"layer/{run}/{name}")
@@ -239,10 +298,15 @@ def main(stage: str, run: str = "", model: str = "gemma", fetch: bool = False, r
         print(json.dumps(describe.remote(run), indent=1))
         (folder / "describe.json").write_bytes(_download(run, "describe.json"))
         print(folder / "describe.json")
+    elif stage == "nearest":
+        _upload(run, "nearest.in.json")
+        print(json.dumps(nearest.remote(run), indent=1))
+        (folder / "nearest.json").write_bytes(_download(run, "nearest.json"))
+        print(folder / "nearest.json")
     elif stage == "gate":
         _upload(run, "gate.in.json")
         print(json.dumps(gate.remote(run), indent=1))
         (folder / "gate.json").write_bytes(_download(run, "gate.json"))
         print(folder / "gate.json")
     else:
-        raise SystemExit("--stage fetch | generate | describe | gate")
+        raise SystemExit("--stage fetch | generate | describe | nearest | gate")
