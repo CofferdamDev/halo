@@ -46,9 +46,10 @@ to exit, model load included, and 3.8 the first time, with the base model's down
 
 ## What it builds on
 
-<!-- The founder confirms this list; the same entries go in builds_on. -->
 Google's google/gemma-4-E2B-it and google/embeddinggemma-2 (Apache-2.0); the ESCO classification v1.2.1 of the
-European Commission; the O*NET 31.0 Database (USDOL/ETA, CC BY 4.0) and the ESCO-O*NET crosswalk; ISCO-08 (ILO).
+European Commission; the O*NET 31.0 Database (USDOL/ETA, CC BY 4.0) and the ESCO-O*NET crosswalk; ISCO-08 (ILO);
+for the official-titles test only, Colombia's CUOC 2026 with its CIUO-08 A.C. correspondence (DANE) and Portugal's
+CPP/2010 (INE); for the phone file, Google's LiteRT-LM and litert-torch's Gemma 4 exporter.
 
 ## Limits
 

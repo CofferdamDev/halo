@@ -154,7 +154,14 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:          # anyone else's published work you reused. You only get credit for what you add on top.
+  - "google/gemma-4-E2B-it (Google, Apache-2.0): System One's base model"
+  - "google/embeddinggemma-2 (Google, Apache-2.0): the retriever's base model"
+  - "ESCO v1.2.1 (European Commission): occupations, skills, their labels and relations"
+  - "O*NET 31.0 Database (USDOL/ETA, CC BY 4.0) and the ESCO-O*NET crosswalk (European Commission and USDOL/ETA)"
+  - "ISCO-08 (International Labour Organization): codes and group titles"
+  - "CUOC 2026 and its CIUO-08 A.C. correspondence (DANE, Colombia) and CPP/2010 (INE, Portugal): the official-titles test only"
+  - "LiteRT-LM and litert-torch's Gemma 4 exporter (Google): the 4-bit phone file in the write-up"
 writeup: "https://huggingface.co/spaces/cofferdamxyz/cofferdam-system-one"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
