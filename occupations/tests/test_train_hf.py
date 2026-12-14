@@ -7,6 +7,7 @@ Standard library only; nothing reaches Hugging Face.
 """
 import argparse
 import importlib
+import importlib.util
 import json
 import os
 import sys
@@ -171,6 +172,7 @@ class Predict(unittest.TestCase):
         self.assertEqual(sent[2][3], "dev.s1.json")
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "m1.recall needs numpy: run with ../.venv/bin/python")
 class Recall(unittest.TestCase):
     def test_own_label_left_out_and_concepts_deduplicated(self):
         from m1 import recall

@@ -321,6 +321,13 @@ down to the library versions vLLM pins.
 
   Why Firecrawl: one API for current job postings in one country, searchable by phrase,
   without running a scraper of our own, so the test is the market's wording this month.
+- **Lovable**: a results dashboard beside this write-up,
+  [cofferdam-system-one.lovable.app](https://cofferdam-system-one.lovable.app): the five
+  question types with their intervals, the retriever, the phone, the data and training
+  runs, where System One falls short, and COBRA. It is static and holds only figures
+  published here, built from a description in a few build messages with Lovable's generation credits.
+  Why Lovable: a page a reader can take in at a glance, made from a description, without
+  a front end of our own to build and host.
 - **Hugging Face**: models, datasets, and this Space (CPU).
 
 ## Models, licences and credits
